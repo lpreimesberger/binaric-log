@@ -1,0 +1,7 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Test wrapper: reports whether a logfmt value would be double-quoted.
+(program [] ((%s str)) -> (bool)
+  (%b (prim str_as_bytes %s))
+  (%q (call @lg_needs_quote %b))
+  (results %q))

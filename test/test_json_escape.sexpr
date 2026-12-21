@@ -1,0 +1,9 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Test wrapper: JSON-escapes a str through the chunked escaper and returns it as str.
+(program [] ((%s str)) -> (str)
+  (%b (prim str_as_bytes %s))
+  (%e (call @lg_escape_bytes %b))
+  ((%ok %r) (prim str_from_bytes %e))
+  (%out (select %ok %r "<invalid utf-8>"))
+  (results %out))

@@ -1,0 +1,19 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Public effectful root: level-gated JSONL emitter. Below min_level it writes nothing, reads no clock,
+; and returns false. Otherwise it reads the clock, formats the line, writes it with stdout_write, and returns true.
+(program [io clock] ((%out (cap stdout)) (%clk (cap clock)) (%min_level i64) (%level i64) (%msg str) (%extra str))
+  -> ((cap stdout) (cap clock) bool)
+  (%gate (prim lt %level %min_level))
+  ((%o2 %c2 %emitted)
+    (if %gate
+      (then
+        (%f (const bool false))
+        (results %out %clk %f))
+      (else
+        ((%c3 %ms) (bedrock clock_now_ms %clk))
+        (%line (call @log_jsonl_line %ms %level %msg %extra))
+        (%o3 (bedrock stdout_write %out %line))
+        (%t (const bool true))
+        (results %o3 %c3 %t))))
+  (results %o2 %c2 %emitted))

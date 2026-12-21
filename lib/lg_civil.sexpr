@@ -1,0 +1,22 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Internal helper: Howard Hinnant civil_from_days. Days since 1970-01-01 -> (year, month, day).
+(program [] ((%days i64)) -> (i64 i64 i64)
+  (%z0 (prim add %days 719468))
+  (%era (call @lg_fdiv %z0 146097))
+  (%doe (prim sub %z0 (prim mul %era 146097)))
+  (%d1460 (call @lg_fdiv %doe 1460))
+  (%d36524 (call @lg_fdiv %doe 36524))
+  (%d146096 (call @lg_fdiv %doe 146096))
+  (%yoe_num (prim sub (prim add (prim sub %doe %d1460) %d36524) %d146096))
+  (%yoe (call @lg_fdiv %yoe_num 365))
+  (%y0 (prim add %yoe (prim mul %era 400)))
+  (%yq4 (call @lg_fdiv %yoe 4))
+  (%yq100 (call @lg_fdiv %yoe 100))
+  (%doy (prim sub %doe (prim sub (prim add (prim mul 365 %yoe) %yq4) %yq100)))
+  (%mp (call @lg_fdiv (prim add (prim mul 5 %doy) 2) 153))
+  (%t5 (call @lg_fdiv (prim add (prim mul 153 %mp) 2) 5))
+  (%dd (prim add (prim sub %doy %t5) 1))
+  (%m (select (prim lt %mp 10) (prim add %mp 3) (prim sub %mp 9)))
+  (%y (select (prim lt %m 3) (prim add %y0 1) %y0))
+  (results %y %m %dd))

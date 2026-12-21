@@ -1,0 +1,15 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Public pure root: builds one JSON object line (no trailing newline; stdout_write appends it).
+; {"ts":"<ts>","level":"<LVL>","msg":"<esc(msg)>"[,<extra_kv_json>]}
+(program [] ((%ms i64) (%level i64) (%msg str) (%extra str)) -> (str)
+  (%ts (call @log_format_ts %ms))
+  (%lvl (call @log_level_name %level))
+  (%mb (prim str_as_bytes %msg))
+  (%eb (call @lg_escape_bytes %mb))
+  ((%eok %escs) (prim str_from_bytes %eb))
+  (%esc (select %eok %escs ""))
+  (%hasx (prim not (prim str_eq %extra "")))
+  (%tail (select %hasx (prim str_concat "," %extra) ""))
+  (%out (prim str_concat "{\"ts\":\"" %ts "\",\"level\":\"" %lvl "\",\"msg\":\"" %esc "\"" %tail "}"))
+  (results %out))

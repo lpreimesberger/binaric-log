@@ -1,0 +1,11 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Public pure root: level 0..4 -> TRACE, DEBUG, INFO, WARN, ERROR; anything else -> UNKNOWN.
+(program [] ((%level i64)) -> (str)
+  (%out
+    (select (prim eq %level 0) "TRACE"
+      (select (prim eq %level 1) "DEBUG"
+        (select (prim eq %level 2) "INFO"
+          (select (prim eq %level 3) "WARN"
+            (select (prim eq %level 4) "ERROR" "UNKNOWN"))))))
+  (results %out))
