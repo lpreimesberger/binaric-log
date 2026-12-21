@@ -70,6 +70,25 @@ python3 test/oracle.py
 Pure functions can be called from a program with `call @log_jsonl_line`, or run directly with
 `binaric store run log_format_ts -- 0` (the store must hold the library, see `binaric project import-dir lib`).
 
+## Published packages
+
+The library ships as two signed packages in one catalog published at
+<https://lpreimesberger.github.io/binaric-log>. Trust keys are committed in
+[`keys/`](keys/).
+
+| package | effects | bundle id |
+| --- | --- | --- |
+| `binaric-log-pure` | none (pure) | `1ae0c0a1bb468cce5b25d571b158bc63ab4f2783e5779e66733b098c6394683c` |
+| `binaric-log-io` | `io`, `clock` | `284fe65a7a2c71da775fc3f4720d6940e26230bfa01d5f8fc9b02f9580269343` |
+
+Both records are `seq` 1, license `MIT`, author fingerprint
+`d330227ca04ca3303d74d0ba31b67f207725f0b8c671b6077db85fb6a218e023`.
+
+```sh
+binaric pkg search --index https://lpreimesberger.github.io/binaric-log \
+  --trust keys/catalog.bpub.json
+```
+
 ## Verification
 
 `test/oracle.py` runs 861 checks: timestamps against `datetime` (epoch 0, -1, leap days 2000-02-29 and
