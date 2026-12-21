@@ -1,0 +1,21 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Internal helper: decimal rendering of a non-negative n, zero-padded to at least width digits.
+; Never truncates: a value with more digits than width is printed in full.
+; The 19-digit cap bounds the loop for any i64 input.
+(program [] ((%n i64) (%width i64)) -> (str)
+  (%zero (const i64 0))
+  (%empty (const str ""))
+  ((%pk %pv %pacc)
+    (theta ((%k i64 %zero) (%v i64 %n) (%acc str %empty))
+      (%q (call @lg_fdiv %v 10))
+      (%dg (prim sub %v (prim mul %q 10)))
+      (%ds (prim i64_to_str %dg))
+      (%acc2 (prim str_concat %ds %acc))
+      (%k2 (prim add %k 1))
+      (%room (prim lt %k2 19))
+      (%more_w (prim lt %k2 %width))
+      (%more_v (prim not (prim eq %q 0)))
+      (%cont (prim and %room (prim or %more_w %more_v)))
+      (results %cont %k2 %q %acc2)))
+  (results %pacc))

@@ -1,0 +1,14 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Public pure root: <key>=<val>. The value is bare when it is printable ASCII (0x21..0x7e) without " \ =,
+; otherwise double-quoted with the same escapes as JSON. An empty value formats as key="".
+(program [] ((%key str) (%val str)) -> (str)
+  (%vb (prim str_as_bytes %val))
+  (%nq (call @lg_needs_quote %vb))
+  (%eb (call @lg_escape_bytes %vb))
+  ((%eok %escs) (prim str_from_bytes %eb))
+  (%escv (select %eok %escs ""))
+  (%qv (prim str_concat "\"" %escv "\""))
+  (%bodyv (select %nq %qv %val))
+  (%out (prim str_concat %key "=" %bodyv))
+  (results %out))

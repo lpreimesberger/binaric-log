@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "name": "binaric-log",
+  "license": "MIT",
+  "copyright": [
+    "Copyright (c) 2026 Creative Artistic Technology Camp"
+  ],
+  "store": ".binaric",
+  "roots": {
+    "log_format_ts": "log_format_ts",
+    "log_level_name": "log_level_name",
+    "log_jsonl_line": "log_jsonl_line",
+    "log_fmt_kv": "log_fmt_kv",
+    "log_fmt_line": "log_fmt_line",
+    "log_emit_json": "log_emit_json",
+    "log_emit_fmt": "log_emit_fmt"
+  },
+  "targets": {
+    "binaric-log-pure": {
+      "kind": "bundle",
+      "roots": [
+        "log_format_ts",
+        "log_level_name",
+        "log_jsonl_line",
+        "log_fmt_kv",
+        "log_fmt_line"
+      ],
+      "out": "dist/binaric-log-pure.bnr",
+      "deny_effects": [
+        "io",
+        "kv",
+        "secret",
+        "clock",
+        "http",
+        "fs",
+        "net",
+        "crypto",
+        "hw",
+        "raw",
+        "sched",
+        "proc",
+        "env"
+      ]
+    },
+    "binaric-log-io": {
+      "kind": "bundle",
+      "roots": [
+        "log_emit_json",
+        "log_emit_fmt"
+      ],
+      "out": "dist/binaric-log-io.bnr"
+    }
+  },
+  "tests": [
+    {
+      "name": "ts_epoch_zero",
+      "root": "log_format_ts",
+      "args": [
+        0
+      ],
+      "expect_str": "1970-01-01T00:00:00.000Z"
+    },
+    {
+      "name": "ts_minus_one",
+      "root": "log_format_ts",
+      "args": [
+        -1
+      ],
+      "expect_str": "1969-12-31T23:59:59.999Z"
+    },
+    {
+      "name": "ts_recent",
+      "root": "log_format_ts",
+      "args": [
+        1700000000123
+      ],
+      "expect_str": "2023-11-14T22:13:20.123Z"
+    },
+    {
+      "name": "level_warn",
+      "root": "log_level_name",
+      "args": [
+        3
+      ],
+      "expect_str": "WARN"
+    },
+    {
+      "name": "level_unknown",
+      "root": "log_level_name",
+      "args": [
+        9
+      ],
+      "expect_str": "UNKNOWN"
+    },
+    {
+      "name": "jsonl_basic",
+      "root": "log_jsonl_line",
+      "args": [
+        1700000000123,
+        2,
+        "hello",
+        ""
+      ],
+      "expect_str": "{\"ts\":\"2023-11-14T22:13:20.123Z\",\"level\":\"INFO\",\"msg\":\"hello\"}"
+    },
+    {
+      "name": "jsonl_escapes",
+      "root": "log_jsonl_line",
+      "args": [
+        0,
+        4,
+        "a\"b\\c\nd",
+        "\"k\":1"
+      ],
+      "expect_str": "{\"ts\":\"1970-01-01T00:00:00.000Z\",\"level\":\"ERROR\",\"msg\":\"a\\\"b\\\\c\\nd\",\"k\":1}"
+    },
+    {
+      "name": "kv_bare",
+      "root": "log_fmt_kv",
+      "args": [
+        "user",
+        "alice"
+      ],
+      "expect_str": "user=alice"
+    },
+    {
+      "name": "kv_empty",
+      "root": "log_fmt_kv",
+      "args": [
+        "user",
+        ""
+      ],
+      "expect_str": "user=\"\""
+    },
+    {
+      "name": "kv_space",
+      "root": "log_fmt_kv",
+      "args": [
+        "msg",
+        "a b"
+      ],
+      "expect_str": "msg=\"a b\""
+    },
+    {
+      "name": "kv_equals",
+      "root": "log_fmt_kv",
+      "args": [
+        "q",
+        "x=y"
+      ],
+      "expect_str": "q=\"x=y\""
+    },
+    {
+      "name": "kv_escapes",
+      "root": "log_fmt_kv",
+      "args": [
+        "m",
+        "q\"b\\n\n\t"
+      ],
+      "expect_str": "m=\"q\\\"b\\\\n\\n\\t\""
+    },
+    {
+      "name": "fmt_line_basic",
+      "root": "log_fmt_line",
+      "args": [
+        1700000000123,
+        2,
+        "hi there",
+        "user=bob"
+      ],
+      "expect_str": "ts=2023-11-14T22:13:20.123Z level=INFO msg=\"hi there\" user=bob"
+    },
+    {
+      "name": "fmt_line_empty_msg",
+      "root": "log_fmt_line",
+      "args": [
+        0,
+        0,
+        "",
+        ""
+      ],
+      "expect_str": "ts=1970-01-01T00:00:00.000Z level=TRACE msg=\"\""
+    },
+    {
+      "name": "escape_controls",
+      "root": "test_json_escape",
+      "args": [
+        "a\u0001b\u001f\"\\"
+      ],
+      "expect_str": "a\\u0001b\\u001f\\\"\\\\"
+    },
+    {
+      "name": "escape_utf8_passthrough",
+      "root": "test_json_escape",
+      "args": [
+        "héllo 🎉"
+      ],
+      "expect_str": "héllo 🎉"
+    },
+    {
+      "name": "needs_quote_bare",
+      "root": "test_needs_quote",
+      "args": [
+        "abc~!"
+      ],
+      "expect_bool": false
+    },
+    {
+      "name": "needs_quote_space",
+      "root": "test_needs_quote",
+      "args": [
+        "a b"
+      ],
+      "expect_bool": true
+    },
+    {
+      "name": "needs_quote_empty",
+      "root": "test_needs_quote",
+      "args": [
+        ""
+      ],
+      "expect_bool": true
+    }
+  ]
+}

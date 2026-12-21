@@ -1,0 +1,25 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Public pure root: epoch milliseconds -> "YYYY-MM-DDTHH:MM:SS.mmmZ" (ISO-8601 UTC, millisecond digits).
+; Uses floor division so instants before 1970 split into the right day and time of day.
+; Years outside 0..9999 are not supported (negative years would print garbage digits).
+(program [] ((%ms i64)) -> (str)
+  (%day (const i64 86400000))
+  (%dq (call @lg_fdiv %ms %day))
+  (%msd (prim sub %ms (prim mul %dq %day)))
+  ((%yy %mo %dd) (call @lg_civil %dq))
+  (%h (call @lg_fdiv %msd 3600000))
+  (%rem_h (prim sub %msd (prim mul %h 3600000)))
+  (%mi (call @lg_fdiv %rem_h 60000))
+  (%rem_m (prim sub %rem_h (prim mul %mi 60000)))
+  (%se (call @lg_fdiv %rem_m 1000))
+  (%mss (prim sub %rem_m (prim mul %se 1000)))
+  (%ys (call @lg_pad %yy 4))
+  (%mos (call @lg_pad %mo 2))
+  (%dds (call @lg_pad %dd 2))
+  (%hs (call @lg_pad %h 2))
+  (%mis (call @lg_pad %mi 2))
+  (%ss (call @lg_pad %se 2))
+  (%mss3 (call @lg_pad %mss 3))
+  (%out (prim str_concat %ys "-" %mos "-" %dds "T" %hs ":" %mis ":" %ss "." %mss3 "Z"))
+  (results %out))

@@ -1,0 +1,13 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Public pure root: ts=<ts> level=<LVL> msg=<quoted_or_bare_msg>[ <extra_kvs>] (no trailing newline).
+(program [] ((%ms i64) (%level i64) (%msg str) (%extra str)) -> (str)
+  (%ts (call @log_format_ts %ms))
+  (%lvl (call @log_level_name %level))
+  (%kts (call @log_fmt_kv "ts" %ts))
+  (%klv (call @log_fmt_kv "level" %lvl))
+  (%kmsg (call @log_fmt_kv "msg" %msg))
+  (%hasx (prim not (prim str_eq %extra "")))
+  (%tail (select %hasx (prim str_concat " " %extra) ""))
+  (%out (prim str_concat %kts " " %klv " " %kmsg %tail))
+  (results %out))

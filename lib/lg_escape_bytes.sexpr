@@ -1,0 +1,27 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Internal helper: JSON string escape of arbitrary bytes. Input is cut into 4096-byte pieces
+; (each piece's output buffer is at most 24576 bytes, under the 65535-byte buf_new cap),
+; and the escaped pieces are joined with bytes_concat.
+(program [] ((%s bytes)) -> (bytes)
+  (%n (prim bytes_len %s))
+  (%zero (const i64 0))
+  (%chunk (const i64 4096))
+  (%empty (const bytes #x""))
+  (%out
+    (if (prim lt %zero %n)
+      (then
+        ((%pf %af)
+          (theta ((%p i64 %zero) (%a bytes %empty))
+            (%rem (prim sub %n %p))
+            (%cnt (select (prim lt %rem %chunk) %rem %chunk))
+            ((%sok %piece) (prim bytes_slice %s %p %cnt))
+            (%esc (call @lg_escape_piece %piece))
+            (%a2 (prim bytes_concat %a %esc))
+            (%p2 (prim add %p %cnt))
+            (%more (prim lt %p2 %n))
+            (results %more %p2 %a2)))
+        (results %af))
+      (else
+        (results %empty))))
+  (results %out))

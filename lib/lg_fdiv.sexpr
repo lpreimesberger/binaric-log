@@ -1,0 +1,9 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Internal helper: floor division a / b for b > 0 (rounds toward -inf).
+; div_s truncates toward zero; subtract one when the remainder is negative.
+(program [] ((%a i64) (%b i64)) -> (i64)
+  ((%ok %q) (prim div_s %a %b))
+  (%r (prim sub %a (prim mul %q %b)))
+  (%f (select (prim lt %r 0) (prim sub %q 1) %q))
+  (results %f))

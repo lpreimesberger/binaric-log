@@ -1,0 +1,23 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; Internal helper: true when a logfmt value must be double-quoted: empty, or any byte outside
+; 0x21..0x7e, or one of " \ =. The accumulator starts true for an empty value (the loop body
+; still runs once, and bytes_at returns 0 past the end, which also marks the value as needing quotes).
+(program [] ((%s bytes)) -> (bool)
+  (%n (prim bytes_len %s))
+  (%zero (const i64 0))
+  (%is_empty (prim eq %n 0))
+  ((%pi %pacc)
+    (theta ((%i i64 %zero) (%acc bool %is_empty))
+      ((%ok %b) (prim bytes_at %s %i))
+      (%below (prim lt %b 33))
+      (%above (prim lt 126 %b))
+      (%dq (prim eq %b 34))
+      (%bsl (prim eq %b 92))
+      (%eqs (prim eq %b 61))
+      (%bad (prim or (prim or %below %above) (prim or %dq (prim or %bsl %eqs))))
+      (%acc2 (prim or %acc %bad))
+      (%i2 (prim add %i 1))
+      (%more (prim lt %i2 %n))
+      (results %more %i2 %acc2)))
+  (results %pacc))
